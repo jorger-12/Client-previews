@@ -1,85 +1,279 @@
-// Detect browser language 
-const userLang = navigator.language || navigator.userLang;
+const services = {
 
-// Function to show only the matching language
-function setLanguage(langCode) {
-    document.querySelectorAll('[lang]').forEach(el => {
-         el.style.display = el.getAttribute('lang') === langCode ? 'block' : 'none';
-    })
+    Contact:{
+        icon:"/Social Logos/JJ's Logo.png",
+        title:"Contact Us",
+        description:"Get in touch with us for a free consultation.",
+        features:[
+            "Cell: (970)779-2984",
+            "E-Mail: jjsrenovatioss@gmail.com"
+        ]
+    },
+
+    Remodeling:{
+        icon:"",
+        title:"Home Remodeling",
+        description:"Complete home remodeling solutions tailored to your lifestyle.",
+        features:[
+            "Kitchen Renovations",
+            "Bathroom Remodeling",
+            "Open Floor Plans",
+            "Lighting Upgrades"
+        ]
+    },
+
+    Bathroom:{
+        icon:"",
+        title:"Bathroom Renovations",
+        description:"Luxury bathroom remodeling designed to elevate comfort and functionality.",
+        features:[
+            "Walk-In Showers",
+            "Custom Vanities",
+            "Tile Installation",
+            "Luxury Fixtures"
+        ]
+    },
+
+    Kitchen:{
+        icon:"",
+        images:[
+            "/images/Kitchen_IslandV1.png",
+            "/images/Kitchen_IslandV2.png",
+        ],
+
+        title:"Kitchen Remodeling",
+        description:"Custom kitchen designs that bring style and functionality.",
+        features:[
+            "Custom Cabinets",
+            "Countertops",
+            "Kitchen Islands",
+            "Backsplashes"
+        ]
+    },
+
+    Basement:{
+        icon:"",
+        title:"Basement Finishing",
+        description:"Transform your basement into usable living space.",
+        features:[
+            "Entertainment Rooms",
+            "Home Offices",
+            "Custom Storage"
+        ]
+    },
+
+    Drywall:{
+        icon:"",
+        title:"Drywall Services",
+        description:"Expert drywall installation and repair.",
+        features:[
+            "Drywall Installation",
+            "Patch Repairs",
+            "Texture Matching"
+        ]
+    },
+
+    Decks:{
+        icon:"",
+        title:"Custom Decks",
+        description:"Custom decks built for durability.",
+        features:[
+            "Wood Decking",
+            "Composite Decks",
+            "Outdoor Lighting"
+        ]
+    },
+
+    Flooring:{
+        icon:"",
+        title:"Tile & Flooring",
+        description:"Professional tile and flooring installation.",
+        features:[
+            "Tile Installation",
+            "Hardwood Flooring",
+            "Vinyl Flooring"
+        ]
+    }
+
+};
+
+let currentImage = 0;
+let currentImages = [];
+function openPopup(service){
+
+    currentService = serviceKeys.indexOf(service);
+
+    const data = services[service];
+
+    if(data.icon.startsWith("/")){
+
+    document.getElementById("popupIcon").innerHTML =
+    `<img src="${data.icon}" alt="" class="popup-img-icon">`;
+
+}else{
+
+    document.getElementById("popupIcon").innerHTML =
+    `<div class="popup-emoji-icon">${data.icon}</div>`;
+
 }
 
-// Initial call based on detected language
-setLanguage(userLang.split('-')[0]);
+    document.getElementById("popupTitle").innerHTML = data.title;
 
-// Elements
-const envelope = document.getElementById("envelope-container");
-const letter = document.getElementById("letter-container");
-const noBtn = document.querySelector(".no-btn");
-const yesBtn = document.querySelector(".btn[alt='Yes']");
+    document.getElementById("popupDescription").innerHTML = data.description;
 
-const title = document.getElementById("letter-title");
-const catImg = document.getElementById("letter-cat");
-const buttons = document.getElementById("letter-buttons");
-const finalText = document.getElementById("final-text");
+    const featureList = document.getElementById("featureList");
 
-// Click Envelope
+    featureList.innerHTML = "";
 
-envelope.addEventListener("click", () => {
-    envelope.style.display = "none";
-    letter.style.display = "flex";
+    data.features.forEach(feature => {
 
-    setTimeout( () => {
-        document.querySelector(".letter-window").classList.add("open");
-    },50);
+        featureList.innerHTML += `
+            <li>
+                <span class="check">✓</span>
+                ${feature}
+            </li>
+        `;
+
+    });
+    currentImages = data.images;
+    currentImage = 0;
+
+    document.getElementById("popupImage").src=currentImages[currentImage];
+    document.getElementById("popup").style.display = "flex";
+}
+
+function closePopup(){
+
+    document.getElementById("popup").style.display = "none";
+
+}
+/* =========================
+   NEXT IMAGE
+========================= */
+
+function nextImage(){
+
+    currentImage++;
+
+    if(currentImage >= currentImages.length){
+        currentImage = 0;
+    }
+
+    document.getElementById("popupImage").src =
+        currentImages[currentImage];
+}
+
+/* =========================
+   PREVIOUS IMAGE
+========================= */
+
+function prevImage(){
+
+    currentImage--;
+
+    if(currentImage < 0){
+        currentImage = currentImages.length - 1;
+    }
+
+    document.getElementById("popupImage").src =
+        currentImages[currentImage];
+}
+
+
+let lastScroll = 0;
+
+const header = document.getElementById("header");
+
+window.addEventListener("scroll", () => {
+
+    const currentScroll = window.pageYOffset;
+
+    // SCROLLING DOWN
+    if(currentScroll > lastScroll){
+
+        header.classList.add("hide");
+
+    }
+
+    // SCROLLING UP
+    else{
+
+        header.classList.remove("hide");
+
+    }
+
+    lastScroll = currentScroll;
+
 });
 
-// Logic to move the NO btn
+const dots = document.querySelectorAll(".dot");
+const serviceKeys = [
+    "Remodeling",
+    "Bathroom",
+    "Kitchen",
+    "Basement",
+    "Drywall",
+    "Decks",
+    "Flooring",
+    "Contact"
+];
+let currentService = 0;
+const totalServices = serviceKeys.length;
 
-noBtn.addEventListener("mouseover", () => {
-    const min = 200;
-    const max = 200;
+/* =========================
+   UPDATE ACTIVE DOT
+========================= */
 
-    const distance = Math.random() * (max - min) + min;
-    const angle = Math.random() * Math.PI * 2;
+function updateDots(){
 
-    const moveX = Math.cos(angle) * distance;
-    const moveY = Math.sin(angle) * distance;
+    dots.forEach((dot, index) => {
 
-    noBtn.style.transition = "transform 0.3s ease";
-    noBtn.style.transform = `translate(${moveX}px, ${moveY}px)`;
-});
+        dot.classList.remove("active");
 
-// Logic to make YES btn to grow
+        if(index === currentService){
+            dot.classList.add("active");
+        }
 
-// let yesScale = 1;
+    });
 
-// yesBtn.style.position = "relative"
-// yesBtn.style.transformOrigin = "center center";
-// yesBtn.style.transition = "transform 0.3s ease";
+}
 
-// noBtn.addEventListener("click", () => {
-//     yesScale += 2;
+/* =========================
+   NEXT SERVICE
+========================= */
 
-//     if (yesBtn.style.position !== "fixed") {
-//         yesBtn.style.position = "fixed";
-//         yesBtn.style.top = "50%";
-//         yesBtn.style.left = "50%";
-//         yesBtn.style.transform = `translate(-50%, -50%) scale(${yesScale})`;
-//     }else{
-//         yesBtn.style.transform = `translate(-50%, -50%) scale(${yesScale})`;
-//     }
-// });
+function nextService(){
 
-// YES is clicked
+    currentService++;
 
-yesBtn.addEventListener("click", () => {
-    title.textContent = "See you then!";
+    if(currentService >= totalServices){
+        currentService = 0;
+    }
 
-    catImg.src = "Ariel.gif";
+    const nextKey = serviceKeys[currentService];
 
-    document.querySelector(".letter-window").classList.add("final");
+    openPopup(nextKey);
 
-    buttons.style.display = "none";
+    updateDots();
 
-    finalText.style.display = "block";
-});
+}
+
+/* =========================
+   PREVIOUS SERVICE
+========================= */
+
+function prevService(){
+
+    currentService--;
+
+    if(currentService < 0){
+        currentService = totalServices - 1;
+    }
+
+    const prevKey = serviceKeys[currentService];
+
+    openPopup(prevKey);
+
+    updateDots();
+
+}
